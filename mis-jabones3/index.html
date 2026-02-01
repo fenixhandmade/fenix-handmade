@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fénix Handmade</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #f6e6f2, #fdf7fb);
+            color: #4b2c4f;
+            overflow-x: hidden;
+        }
+
+        /* ---------- PANTALLA DE INTRO (SPLASH) ---------- */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #f6e6f2, #fdf7fb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 1s ease-out;
+        }
+
+        .splash-logo {
+            max-width: 250px;
+            opacity: 0;
+            transform: scale(0.8);
+            filter: blur(10px);
+            animation: aparecerLogo 1.5s forwards ease-in-out;
+        }
+
+        @keyframes aparecerLogo {
+            0% { opacity: 0; transform: scale(0.8); filter: blur(10px); }
+            100% { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        .fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ---------- DISEÑO GENERAL ---------- */
+        header { text-align: center; padding: 40px 20px; position: relative; z-index: 10; }
+        header img.logo { max-width: 180px; }
+        .adorno { display: block; width: 80%; max-width: 650px; margin: 20px auto; opacity: .85; }
+        h1 { font-size: 3rem; color: #6a2c70; margin-top: 10px; }
+        .subtitle { color: #7a4a82; font-style: italic; }
+
+        /* ---------- BURBUJAS ---------- */
+        .bubble {
+            position: fixed;
+            bottom: -100px;
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            animation: float-up var(--duration) linear infinite;
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(-120vh) translateX(var(--drift)); opacity: 0; }
+        }
+
+        /* ---------- PRODUCTOS ---------- */
+        .productos {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px; padding: 40px; position: relative; z-index: 10;
+        }
+
+        .producto {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 20px; padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.08);
+            text-align: center; cursor: pointer; transition: .3s;
+        }
+
+        .producto:hover {
+            transform: translateY(-6px) scale(1.02);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .producto img { width: 100%; max-height: 200px; border-radius: 15px; object-fit: cover; }
+        
+        button {
+            margin-top: 10px; padding: 10px 20px; border: none;
+            border-radius: 25px; background: linear-gradient(135deg, #c05fa6, #8a3f8f);
+            color: white; cursor: pointer; transition: 0.3s;
+        }
+
+        button:hover { opacity: 0.9; transform: scale(1.05); }
+
+        /* ---------- MODAL ---------- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,.5); display: none;
+            align-items: center; justify-content: center; z-index: 2000;
+        }
+        .modal.activo { display: flex; }
+        .modal-contenido {
+            background: #fff; border-radius: 16px; max-width: 360px;
+            width: 85%; padding: 20px; text-align: center;
+        }
+
+        footer { text-align: center; padding: 40px 20px; color: #6b4a70; }
+    </style>
+</head>
+
+<body>
+
+<div id="splash-screen">
+    <div id="splash-content">
+        <img src="logo.png" class="splash-logo" id="splash-logo" alt="Logo Fénix">
+    </div>
+</div>
+
+<div id="bubble-container"></div>
+
+<header>
+    <img src="logo.png" class="logo">
+    <img src="adorno.png" class="adorno">
+    <h1>Fénix Handmade</h1>
+    <p class="subtitle">Jabones artesanales para el cuidado natural de tu piel</p>
+</header>
+
+<section class="productos">
+    <div class="producto" onclick="abrirModal('Glicerina, Miel, Canela y Sándalo')">
+        <img src="miel-canela-sandalo.jpg">
+        <h3>Glicerina, Miel, Canela y Sándalo</h3>
+        <p>Revitalizante, aromático y ultra-hidratante.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Karité, Coco e Ylang Ylang')">
+        <img src="karite-ylang.jpg">
+        <h3>Karité, Coco e Ylang Ylang</h3>
+        <p>Nutrición intensa y aroma exótico.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Glicerina, Avena y Coco')">
+        <img src="avena-coco.jpg">
+        <h3>Glicerina, Avena y Coco</h3>
+        <p>Exfoliación suave y nutrición profunda.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Glicerina, Coco y Rosas')">
+        <img src="coco-rosas.jpg">
+        <h3>Glicerina, Coco y Rosas</h3>
+        <p>Extra hidratación con aroma floral.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Rosas')">
+        <img src="rosa.jpg">
+        <h3>Rosas</h3>
+        <p>Hidrata y suaviza la piel.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Miel, Canela y Sándalo')">
+        <img src="miel-canela-sandalo.jpg">
+        <h3>Miel, Canela y Sándalo</h3>
+        <p>Nutre profundamente la piel.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Carbón Activado e Ylang Ylang')">
+        <img src="carbon-activado.jpg">
+        <h3>Carbón Activado e Ylang Ylang</h3>
+        <p>Detox profundo y equilibrio sensorial.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Café y Eucalipto')">
+        <img src="cafe-eucalipto.jpg">
+        <h3>Café y Eucalipto</h3>
+        <p>Exfoliante y refrescante.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Glicerina, Aceite de Coco y Café')">
+        <img src="coco-cafe.jpg">
+        <h3>Aceite de Coco y Café</h3>
+        <p>Exfoliación profunda y máxima hidratación.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Coco, Cascarilla y Cacao')">
+        <img src="coco-cascarilla-cacao.jpg">
+        <h3>Coco, Cascarilla y Cacao</h3>
+        <p>Hidratación intensa.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Arroz, Manzanilla y Almendras')">
+        <img src="arroz-manzanilla.jpg">
+        <h3>Arroz, Manzanilla y Almendras</h3>
+        <p>Suaviza, aclara y calma la piel.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Glicerina, Coco y Lavanda')">
+        <img src="coco-lavanda.jpg">
+        <h3>Glicerina, Coco y Lavanda</h3>
+        <p>Relajante e ultra hidratante.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Glicerina, Leche de Cabra y Eucalipto')">
+        <img src="leche-cabra-eucalipto.jpg">
+        <h3>Leche de Cabra y Eucalipto</h3>
+        <p>Limpieza profunda y frescura.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Leche de Cabra, Avena y Miel')">
+        <img src="leche-cabra-avena-miel.jpg">
+        <h3>Leche de Cabra, Avena y Miel</h3>
+        <p>Piel delicada y profundamente nutrida.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Lavanda')">
+        <img src="lavanda.jpg">
+        <h3>Lavanda</h3>
+        <p>Calma y relaja la piel.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+
+    <div class="producto" onclick="abrirModal('Lavanda con Vitamina E')">
+        <img src="lavanda-e.jpg">
+        <h3>Lavanda con Vitamina E</h3>
+        <p>Protege y regenera.</p>
+        <button onclick="event.stopPropagation()">Obtener</button>
+    </div>
+</section>
+
+<footer>© 2026 Fénix Handmade · Hecho con amor y naturaleza 🌿</footer>
+
+<div class="modal" id="modal">
+    <div class="modal-contenido" id="modalContenido"></div>
+</div>
+
+<script>
+    // --- Lógica de Burbujas ---
+    function createBubble() {
+        const container = document.getElementById('bubble-container');
+        const bubble = document.createElement('div');
+        const size = Math.random() * 60 + 10 + "px";
+        bubble.classList.add('bubble');
+        bubble.style.width = size;
+        bubble.style.height = size;
+        bubble.style.left = Math.random() * 100 + "vw";
+        bubble.style.setProperty('--duration', Math.random() * 4 + 6 + "s");
+        bubble.style.setProperty('--drift', (Math.random() * 200 - 100) + "px");
+        container.appendChild(bubble);
+        setTimeout(() => { bubble.remove(); }, 10000);
+    }
+
+    // --- Lógica de la Pantalla de Inicio ---
+    window.addEventListener('load', () => {
+        const splash = document.getElementById('splash-screen');
+        setInterval(createBubble, 600);
+        setTimeout(() => {
+            for(let i = 0; i < 40; i++) {
+                setTimeout(createBubble, i * 30);
+            }
+            setTimeout(() => {
+                splash.classList.add('fade-out');
+                setTimeout(() => splash.remove(), 1000);
+            }, 800);
+        }, 2200); 
+    });
+
+    // --- Datos de Productos ---
+    const productos = {
+        "Glicerina, Miel, Canela y Sándalo": { img: "miel-canela-sandalo.jpg", ing: "Glicerina, miel, canela y sándalo.", prop: "Revitalizante y aromático." },
+        "Karité, Coco e Ylang Ylang":{ img:"karite-ylang.jpg", ing:"Glicerina, karité, coco y Ylang Ylang", prop:"Nutrición intensa y aroma exótico." },
+        "Glicerina, Avena y Coco":{ img:"avena-coco.jpg", ing:"Glicerina, avena y coco", prop:"Exfoliación suave." },
+        "Glicerina, Coco y Rosas":{ img:"coco-rosas.jpg", ing:"Glicerina, coco y rosas", prop:"Extra hidratación floral." },
+        "Rosas":{ img:"rosa.jpg", ing:"Glicerina y pétalos de rosa", prop:"Limpia e hidrata." },
+        "Miel, Canela y Sándalo":{ img:"miel-canela-sandalo.jpg", ing:"Miel, canela y sándalo", prop:"Elasticidad y nutrición." },
+        "Carbón Activado e Ylang Ylang":{ img:"carbon-activado.jpg", ing:"Glicerina y carbón activado", prop:"Detox profundo." },
+        "Café y Eucalipto":{ img:"cafe-eucalipto.jpg", ing:"Café y eucalipto", prop:"Exfoliante refrescante." },
+        "Glicerina, Aceite de Coco y Café":{ img:"coco-cafe.jpg", ing:"Glicerina, coco y café", prop:"Activa la circulación." },
+        "Coco, Cascarilla y Cacao":{ img:"coco-cascarilla-cacao.jpg", ing:"Aceite de coco, cascarilla y cacao", prop:"Hidratación intensa." },
+        "Arroz, Manzanilla y Almendras":{ img:"arroz-manzanilla.jpg", ing:"Glicerina, arroz, manzanilla y almendras", prop:"Aclara y calma." },
+        "Glicerina, Coco y Lavanda":{ img:"coco-lavanda.jpg", ing:"Glicerina, coco y lavanda", prop:"Relajante e hidratante." },
+        "Glicerina, Leche de Cabra y Eucalipto":{ img:"leche-cabra-eucalipto.jpg", ing:"Glicerina, leche de cabra y eucalipto", prop:"Limpieza profunda." },
+        "Leche de Cabra, Avena y Miel":{ img:"leche-cabra-avena-miel.jpg", ing:"Glicerina, leche de cabra, avena y miel", prop:"Ideal piel sensible." },
+        "Lavanda":{ img:"lavanda.jpg", ing:"Lavanda y glicerina", prop:"Calma y relaja." },
+        "Lavanda con Vitamina E":{ img:"lavanda-e.jpg", ing:"Lavanda y Vitamina E", prop:"Regenera y protege." }
+    };
+
+    function abrirModal(nombre){
+        const p = productos[nombre];
+        document.getElementById("modalContenido").innerHTML = `
+            <img src="${p.img}" style="width:100%; border-radius:10px;">
+            <h3>${nombre}</h3>
+            <p><strong>Ingredientes:</strong> ${p.ing}</p>
+            <p><strong>Propiedades:</strong> ${p.prop}</p>
+            <button onclick="cerrarModal()">Cerrar</button>
+        `;
+        document.getElementById("modal").classList.add("activo");
+    }
+
+    function cerrarModal(){
+        document.getElementById("modal").classList.remove("activo");
+    }
+</script>
+
+</body>
+</html>
